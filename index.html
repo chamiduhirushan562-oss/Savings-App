@@ -1,4 +1,4 @@
-i<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="si">
 <head>
     <meta charset="UTF-8">
@@ -37,6 +37,7 @@ i<!DOCTYPE html>
             justify-content: center;
             padding: 16px;
             overflow-x: hidden;
+            transition: background-color 0.4s ease;
         }
 
         .container {
@@ -130,7 +131,7 @@ i<!DOCTYPE html>
             gap: 8px;
         }
 
-        .brand span { color: var(--accent); }
+        .brand span { color: var(--accent); transition: color 0.35s ease; }
 
         .header-actions { display: flex; gap: 8px; }
 
@@ -225,7 +226,7 @@ i<!DOCTYPE html>
             display: grid;
             grid-template-columns: 1fr 1.3fr;
             gap: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .filter-select {
@@ -248,14 +249,14 @@ i<!DOCTYPE html>
             padding: 22px;
             border: 1px solid rgba(255,255,255,0.08);
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .totals-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             padding-bottom: 14px;
             border-bottom: 1px solid rgba(255,255,255,0.07);
         }
@@ -273,7 +274,18 @@ i<!DOCTYPE html>
             margin-top: 4px;
         }
 
-        .total-box .val.main-total { color: var(--accent); font-size: 22px; }
+        .total-box .val.main-total {
+            color: var(--accent);
+            font-size: 22px;
+            transition: color 0.35s ease;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
 
         .k-badge {
             display: inline-flex;
@@ -281,11 +293,23 @@ i<!DOCTYPE html>
             gap: 6px;
             background: rgba(255,255,255,0.06);
             border: 1px solid rgba(255,255,255,0.1);
-            padding: 6px 12px;
+            padding: 5px 11px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 11px;
             color: #fde047;
-            margin-bottom: 14px;
+        }
+
+        .dyn-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--accent);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            color: var(--accent);
+            font-weight: 600;
         }
 
         /* Progress Bar */
@@ -311,7 +335,7 @@ i<!DOCTYPE html>
             background: var(--accent);
             box-shadow: 0 0 12px var(--accent-glow);
             border-radius: 10px;
-            transition: width 0.5s ease;
+            transition: width 0.5s ease, background-color 0.35s ease, box-shadow 0.35s ease;
         }
 
         .remaining-text {
@@ -319,6 +343,7 @@ i<!DOCTYPE html>
             color: var(--accent);
             margin-top: 8px;
             text-align: right;
+            transition: color 0.35s ease;
         }
 
         /* Action Buttons */
@@ -326,7 +351,7 @@ i<!DOCTYPE html>
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .btn {
@@ -340,7 +365,7 @@ i<!DOCTYPE html>
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: 0.2s;
+            transition: 0.2s, background-color 0.35s ease;
         }
 
         .btn-add {
@@ -356,6 +381,118 @@ i<!DOCTYPE html>
         }
 
         .btn:active { transform: scale(0.97); }
+
+        /* Chart Card */
+        .chart-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 22px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        .chart-readout {
+            font-size: 12px;
+            color: var(--accent);
+            min-height: 18px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .bars-scroll {
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .bars-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(30px, 1fr));
+            gap: 6px;
+            align-items: end;
+            height: 135px;
+            padding-top: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .month-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            cursor: pointer;
+        }
+
+        .pair-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 104px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .bar-in {
+            width: 8px;
+            min-height: 2px;
+            border-radius: 4px 4px 0 0;
+            background: var(--green);
+            transition: height 0.35s ease, opacity 0.2s;
+        }
+
+        .bar-out {
+            width: 8px;
+            min-height: 2px;
+            border-radius: 4px 4px 0 0;
+            background: var(--red);
+            opacity: 0.85;
+            transition: height 0.35s ease, opacity 0.2s;
+        }
+
+        .month-col.selected .bar-in {
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+        }
+
+        .m-lbl {
+            font-size: 10px;
+            color: var(--text-sub);
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .month-col.selected .m-lbl {
+            color: var(--accent);
+            font-weight: 700;
+        }
 
         /* History */
         .section-title {
@@ -440,6 +577,18 @@ i<!DOCTYPE html>
             color: white;
             font-size: 14px;
             outline: none;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-color);
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 12px;
+            font-size: 13px;
         }
 
         .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
@@ -597,7 +746,10 @@ i<!DOCTYPE html>
                 </div>
             </div>
 
-            <div class="k-badge" id="k-milestone-badge">🎁 Next LKR 1,000 Surprise at LKR 1,000</div>
+            <div class="badge-row">
+                <div class="k-badge" id="k-milestone-badge">🎁 Next LKR 1,000 Surprise at LKR 1,000</div>
+                <div class="dyn-badge" id="dyn-phase-badge">⚡ Dynamic: 0% Wave</div>
+            </div>
 
             <div class="goal-info">
                 <span>Goal: LKR <strong id="goal-display">50,000</strong></span>
@@ -612,6 +764,21 @@ i<!DOCTYPE html>
         <div class="actions">
             <button class="btn btn-add" onclick="openTxModal('add')">+ Add Money</button>
             <button class="btn btn-sub" onclick="openTxModal('sub')">- Withdraw</button>
+        </div>
+
+        <!-- Monthly Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div class="chart-title" id="chart-heading">Monthly Breakdown</div>
+                <div class="chart-legend">
+                    <span><i class="legend-dot" style="background:var(--green);"></i>Saved</span>
+                    <span><i class="legend-dot" style="background:var(--red);"></i>Out</span>
+                </div>
+            </div>
+            <div class="chart-readout" id="chart-readout">Tap a month bar to inspect Saved vs Withdrawals</div>
+            <div class="bars-scroll">
+                <div class="bars-grid" id="bars-grid"></div>
+            </div>
         </div>
 
         <div class="section-title">
@@ -684,8 +851,12 @@ i<!DOCTYPE html>
                 <label>Change 4-Digit PIN</label>
                 <input type="password" maxlength="4" id="set-pin" placeholder="New 4-digit PIN">
             </div>
+            <div class="toggle-row">
+                <span>Dynamic Theme Shift (Progress %)</span>
+                <input type="checkbox" id="set-dynamic-theme" style="width:18px; height:18px; accent-color:var(--accent);">
+            </div>
             <div class="input-group">
-                <label>Select Theme</label>
+                <label>Manual Theme (When Dynamic is Off)</label>
                 <div class="theme-dots">
                     <div class="t-dot" style="background:#00d2ff;" onclick="setTheme('default')"></div>
                     <div class="t-dot" style="background:#10b981;" onclick="setTheme('emerald')"></div>
@@ -693,7 +864,7 @@ i<!DOCTYPE html>
                     <div class="t-dot" style="background:#f59e0b;" onclick="setTheme('gold')"></div>
                 </div>
             </div>
-            <div class="input-group" style="margin-top:16px;">
+            <div class="input-group" style="margin-top:14px;">
                 <button class="btn-cancel" style="width:100%; padding:10px; border-radius:10px; border:none; color:var(--accent);" onclick="exportData()">📥 Download Backup (JSON)</button>
             </div>
             <div class="modal-btns">
@@ -719,6 +890,7 @@ i<!DOCTYPE html>
             'January', 'February', 'March', 'April', 'May', 'June',
             'July', 'August', 'September', 'October', 'November', 'December'
         ];
+        const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
         const SURPRISE_QUOTES = [
             "පොඩි 1,000 ගණන් එකතු වෙලා ලොකු ඉලක්කයක් හදනවා. සුපිරි වැඩක්!",
@@ -728,10 +900,11 @@ i<!DOCTYPE html>
             "තවත් 1,000 surprise එකක්! ඔහොමම දිගටම කරගෙන යමු!"
         ];
 
-        let data = JSON.parse(localStorage.getItem('chamix_savings_v3')) || {
+        let data = JSON.parse(localStorage.getItem('chamix_savings_v4')) || {
             pin: '1234',
             goal: 50000,
             theme: 'default',
+            dynamicTheme: true,
             lastCelebratedK: 0,
             profile: {
                 name: 'Chamindu',
@@ -744,8 +917,6 @@ i<!DOCTYPE html>
 
         let enteredPin = '';
         let currentTxType = 'add';
-
-        document.body.setAttribute('data-theme', data.theme);
 
         // PIN Logic
         function pressKey(num) {
@@ -794,6 +965,32 @@ i<!DOCTYPE html>
             enteredPin = '';
             updateDots();
             document.getElementById('lock-screen').style.display = 'flex';
+        }
+
+        // Dynamic Theme Shift
+        function applyActiveTheme(percent) {
+            const badge = document.getElementById('dyn-phase-badge');
+            if (!data.dynamicTheme) {
+                document.body.setAttribute('data-theme', data.theme || 'default');
+                if (badge) badge.innerText = `🎨 Manual Theme`;
+                return;
+            }
+
+            let chosen = 'default';
+            let phaseLabel = '0–24% Cyan';
+            if (percent >= 75) {
+                chosen = 'gold';
+                phaseLabel = '75–100% Gold';
+            } else if (percent >= 50) {
+                chosen = 'purple';
+                phaseLabel = '50–74% Purple';
+            } else if (percent >= 25) {
+                chosen = 'emerald';
+                phaseLabel = '25–49% Emerald';
+            }
+
+            document.body.setAttribute('data-theme', chosen);
+            if (badge) badge.innerText = `⚡ Dynamic: ${phaseLabel}`;
         }
 
         // Profile
@@ -872,8 +1069,47 @@ i<!DOCTYPE html>
             return data.transactions.reduce((sum, t) => sum + (t.type === 'add' ? t.amount : -t.amount), 0);
         }
 
+        function renderMonthlyChart(selectedYear, selectedMonth) {
+            const yearText = selectedYear === 'ALL' ? 'All Years' : selectedYear;
+            document.getElementById('chart-heading').innerText = `Monthly Breakdown (${yearText})`;
+
+            const monthlyTotals = Array.from({ length: 12 }, () => ({ saved: 0, out: 0 }));
+            data.transactions.forEach(tx => {
+                const ym = getTxYearMonth(tx);
+                if (selectedYear === 'ALL' || ym.year === parseInt(selectedYear, 10)) {
+                    if (tx.type === 'add') monthlyTotals[ym.month].saved += tx.amount;
+                    else monthlyTotals[ym.month].out += tx.amount;
+                }
+            });
+
+            const maxVal = Math.max(1, ...monthlyTotals.map(m => Math.max(m.saved, m.out)));
+            const grid = document.getElementById('bars-grid');
+            grid.innerHTML = '';
+
+            monthlyTotals.forEach((m, idx) => {
+                const savedH = m.saved > 0 ? Math.max(6, Math.round((m.saved / maxVal) * 98)) : 2;
+                const outH = m.out > 0 ? Math.max(6, Math.round((m.out / maxVal) * 98)) : 2;
+                const isSelected = String(idx) === selectedMonth;
+
+                const col = document.createElement('div');
+                col.className = `month-col ${isSelected ? 'selected' : ''}`;
+                col.innerHTML = `
+                    <div class="pair-bars">
+                        <div class="bar-in" style="height:${savedH}px;"></div>
+                        <div class="bar-out" style="height:${outH}px;"></div>
+                    </div>
+                    <span class="m-lbl">${SHORT_MONTHS[idx]}</span>
+                `;
+                col.onclick = () => {
+                    document.getElementById('chart-readout').innerText =
+                        `${MONTH_NAMES[idx]} (${yearText}) → Saved: +LKR ${m.saved.toLocaleString()} | Out: -LKR ${m.out.toLocaleString()}`;
+                };
+                grid.appendChild(col);
+            });
+        }
+
         function saveData(checkSurprise = false) {
-            localStorage.setItem('chamix_savings_v3', JSON.stringify(data));
+            localStorage.setItem('chamix_savings_v4', JSON.stringify(data));
             renderProfile();
             populateYearFilter();
             renderApp();
@@ -883,11 +1119,11 @@ i<!DOCTYPE html>
                 const currentKBlock = Math.floor(total / 1000);
                 if (currentKBlock > (data.lastCelebratedK || 0) && total >= 1000) {
                     data.lastCelebratedK = currentKBlock;
-                    localStorage.setItem('chamix_savings_v3', JSON.stringify(data));
+                    localStorage.setItem('chamix_savings_v4', JSON.stringify(data));
                     triggerSurprise(currentKBlock * 1000);
                 } else if (currentKBlock < (data.lastCelebratedK || 0)) {
                     data.lastCelebratedK = Math.max(0, currentKBlock);
-                    localStorage.setItem('chamix_savings_v3', JSON.stringify(data));
+                    localStorage.setItem('chamix_savings_v4', JSON.stringify(data));
                 }
             }
         }
@@ -917,12 +1153,15 @@ i<!DOCTYPE html>
             const nextK = (Math.floor(Math.max(0, overallBalance) / 1000) + 1) * 1000;
             const currentK = Math.floor(Math.max(0, overallBalance) / 1000) * 1000;
             document.getElementById('k-milestone-badge').innerText =
-                `🎁 LKR ${currentK.toLocaleString()} Unlocked • Next 1,000 Surprise: LKR ${nextK.toLocaleString()}`;
+                `🎁 LKR ${currentK.toLocaleString()} Unlocked • Next 1,000: LKR ${nextK.toLocaleString()}`;
 
             document.getElementById('goal-display').innerText = data.goal.toLocaleString();
             const percent = data.goal > 0 ? Math.min(100, Math.max(0, (overallBalance / data.goal) * 100)) : 0;
             document.getElementById('percent-display').innerText = percent.toFixed(1) + '%';
             document.getElementById('progress-fill').style.width = percent + '%';
+
+            applyActiveTheme(percent);
+            renderMonthlyChart(selectedYear, selectedMonth);
 
             const rem = data.goal - overallBalance;
             document.getElementById('remaining-text').innerText = rem > 0
@@ -1066,20 +1305,24 @@ i<!DOCTYPE html>
         function openSettings() {
             document.getElementById('set-goal').value = data.goal;
             document.getElementById('set-pin').value = '';
+            document.getElementById('set-dynamic-theme').checked = Boolean(data.dynamicTheme);
             document.getElementById('settings-modal').classList.add('active');
         }
 
         function setTheme(theme) {
             data.theme = theme;
-            document.body.setAttribute('data-theme', theme);
+            data.dynamicTheme = false;
+            document.getElementById('set-dynamic-theme').checked = false;
             saveData(false);
         }
 
         function saveSettings() {
             const newGoal = parseFloat(document.getElementById('set-goal').value);
             const newPin = document.getElementById('set-pin').value.trim();
+            const dynChecked = document.getElementById('set-dynamic-theme').checked;
 
             if (newGoal && newGoal > 0) data.goal = newGoal;
+            data.dynamicTheme = dynChecked;
 
             if (newPin) {
                 if (/^\d{4}$/.test(newPin)) {
