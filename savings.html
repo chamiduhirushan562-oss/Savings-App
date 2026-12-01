@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Savings Vault</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #151c2c;
+            --accent: #00d2ff;
+            --accent-glow: rgba(0, 210, 255, 0.3);
+            --text-main: #ffffff;
+            --text-sub: #94a3b8;
+            --green: #10b981;
+            --red: #ef4444;
+        }
+
+        [data-theme="emerald"] { --accent: #10b981; --accent-glow: rgba(16, 185, 129, 0.3); }
+        [data-theme="purple"] { --accent: #a855f7; --accent-glow: rgba(168, 85, 247, 0.3); }
+        [data-theme="gold"] { --accent: #f59e0b; --accent-glow: rgba(245, 158, 11, 0.3); }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 460px;
+        }
+
+        /* PIN Lock Screen */
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .lock-box {
+            background: var(--card-bg);
+            padding: 30px 24px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .lock-icon { font-size: 40px; margin-bottom: 10px; }
+
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin: 22px 0;
+        }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            transition: 0.2s;
+        }
+
+        .dot.filled {
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .key {
+            background: rgba(255,255,255,0.05);
+            border: none;
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            padding: 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .key:active {
+            background: var(--accent);
+            color: #000;
+            transform: scale(0.95);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand span { color: var(--accent); }
+
+        .header-actions { display: flex; gap: 8px; }
+
+        .icon-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* User Profile Strip */
+        .profile-bar {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .profile-bar:hover { border-color: var(--accent); }
+
+        .profile-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.07);
+            border: 1.5px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-meta h4 {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-meta p {
+            font-size: 11px;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .edit-chip {
+            font-size: 11px;
+            color: var(--accent);
+            background: rgba(255,255,255,0.05);
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        /* Year & Month Filter Bar */
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .filter-select {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 12px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .filter-select:focus { border-color: var(--accent); }
+
+        /* Balance Card */
+        .balance-card {
+            background: linear-gradient(145deg, var(--card-bg), #1c253b);
+            border-radius: 24px;
+            padding: 22px;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 16px;
+        }
+
+        .totals-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .total-box .label {
+            font-size: 11px;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .total-box .val {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .total-box .val.main-total { color: var(--accent); font-size: 22px; }
+
+        .k-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            color: #fde047;
+            margin-bottom: 14px;
+        }
+
+        /* Progress Bar */
+        .goal-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 7px;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .remaining-text {
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 14px;
+            border-radius: 16px;
+            border: none;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-add {
+            background: var(--accent);
+            color: #05080f;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .btn-sub {
+            background: var(--card-bg);
+            color: var(--red);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        /* History */
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-bottom: 24px;
+        }
+
+        .history-item {
+            background: var(--card-bg);
+            padding: 14px 16px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .item-left h4 { font-size: 14px; font-weight: 500; }
+        .item-left p { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+        .item-right { display: flex; align-items: center; gap: 12px; }
+        .amount-plus { color: var(--green); font-weight: 600; font-size: 15px; }
+        .amount-minus { color: var(--red); font-weight: 600; font-size: 15px; }
+
+        .del-btn {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0.65;
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 900;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-box {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 22px;
+            width: 100%;
+            max-width: 360px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: left;
+        }
+
+        .modal-box h3 { margin-bottom: 16px; font-size: 18px; }
+
+        .input-group { margin-bottom: 14px; }
+        .input-group label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 6px; }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: var(--bg-color);
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+        .modal-btns button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; }
+        .btn-cancel { background: rgba(255,255,255,0.08); color: white; }
+        .btn-save { background: var(--accent); color: #000; }
+
+        .theme-dots { display: flex; gap: 12px; margin-top: 8px; }
+        .t-dot { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid white; }
+
+        /* 1000-by-1000 Surprise Overlay */
+        #surprise-modal { z-index: 1200; }
+
+        .surprise-card {
+            background: linear-gradient(155deg, #1b243c, #0e1320);
+            border: 1px solid rgba(253, 224, 71, 0.45);
+            box-shadow: 0 0 40px rgba(253, 224, 71, 0.22);
+            border-radius: 26px;
+            padding: 28px 22px;
+            max-width: 350px;
+            width: 100%;
+            text-align: center;
+            animation: popIn 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .surprise-emoji { font-size: 52px; margin-bottom: 10px; }
+
+        .surprise-tag {
+            display: inline-block;
+            background: rgba(253, 224, 71, 0.15);
+            color: #fde047;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .surprise-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+
+        .surprise-msg {
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .confetti-piece {
+            position: fixed;
+            top: -12px;
+            width: 10px;
+            height: 14px;
+            border-radius: 2px;
+            z-index: 1300;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(540deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PIN Lock Screen -->
+    <div id="lock-screen">
+        <div class="lock-box">
+            <div class="lock-icon">🔒</div>
+            <h3>Savings Vault</h3>
+            <p style="font-size: 12px; color: var(--text-sub); margin-top: 4px;" id="lock-msg">Enter 4-Digit PIN</p>
+            <div class="pin-dots">
+                <div class="dot" id="d1"></div>
+                <div class="dot" id="d2"></div>
+                <div class="dot" id="d3"></div>
+                <div class="dot" id="d4"></div>
+            </div>
+            <div class="keypad">
+                <button class="key" onclick="pressKey('1')">1</button>
+                <button class="key" onclick="pressKey('2')">2</button>
+                <button class="key" onclick="pressKey('3')">3</button>
+                <button class="key" onclick="pressKey('4')">4</button>
+                <button class="key" onclick="pressKey('5')">5</button>
+                <button class="key" onclick="pressKey('6')">6</button>
+                <button class="key" onclick="pressKey('7')">7</button>
+                <button class="key" onclick="pressKey('8')">8</button>
+                <button class="key" onclick="pressKey('9')">9</button>
+                <button class="key" style="font-size:14px; color:var(--text-sub);" onclick="clearPin()">CLR</button>
+                <button class="key" onclick="pressKey('0')">0</button>
+                <button class="key" style="font-size:16px;" onclick="delKey()">⌫</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container">
+        <header>
+            <div class="brand">💰 My <span>Vault</span></div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="triggerSurprise(Math.max(1000, Math.floor(getOverallBalance()/1000)*1000 || 1000))" title="1000 Surprise">🎁</button>
+                <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
+                <button class="icon-btn" onclick="lockApp()" title="Lock">🔒</button>
+            </div>
+        </header>
+
+        <!-- Profile Strip -->
+        <div class="profile-bar" onclick="openProfileModal()">
+            <div class="profile-left">
+                <div class="avatar" id="profile-avatar">😎</div>
+                <div class="profile-meta">
+                    <h4 id="profile-name">Chamindu</h4>
+                    <p id="profile-bio">Personal Savings Vault • LKR</p>
+                </div>
+            </div>
+            <span class="edit-chip">Edit</span>
+        </div>
+
+        <!-- Year & Month Separation -->
+        <div class="filter-bar">
+            <select id="filter-year" class="filter-select" onchange="renderApp()"></select>
+            <select id="filter-month" class="filter-select" onchange="renderApp()">
+                <option value="ALL">All Months</option>
+                <option value="0">January (ජනවාරි)</option>
+                <option value="1">February (පෙබරවාරි)</option>
+                <option value="2">March (මාර්තු)</option>
+                <option value="3">April (අප්‍රේල්)</option>
+                <option value="4">May (මැයි)</option>
+                <option value="5">June (ජූනි)</option>
+                <option value="6">July (ජූලි)</option>
+                <option value="7">August (අගෝස්තු)</option>
+                <option value="8">September (සැප්තැම්බර්)</option>
+                <option value="9">October (ඔක්තෝබර්)</option>
+                <option value="10">November (නොවැම්බර්)</option>
+                <option value="11">December (දෙසැම්බර්)</option>
+            </select>
+        </div>
+
+        <div class="balance-card">
+            <div class="totals-grid">
+                <div class="total-box">
+                    <div class="label">Overall Total</div>
+                    <div class="val main-total">LKR <span id="overall-balance">0</span></div>
+                </div>
+                <div class="total-box">
+                    <div class="label" id="period-label">Selected Total</div>
+                    <div class="val" id="period-balance">LKR 0</div>
+                </div>
+            </div>
+
+            <div class="k-badge" id="k-milestone-badge">🎁 Next LKR 1,000 Surprise at LKR 1,000</div>
+
+            <div class="goal-info">
+                <span>Goal: LKR <strong id="goal-display">50,000</strong></span>
+                <span id="percent-display">0%</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="remaining-text" id="remaining-text">LKR 50,000 more to reach goal</div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-add" onclick="openTxModal('add')">+ Add Money</button>
+            <button class="btn btn-sub" onclick="openTxModal('sub')">- Withdraw</button>
+        </div>
+
+        <div class="section-title">
+            <span id="list-title">Transactions</span>
+            <span style="font-size:12px; color:var(--text-sub);" id="tx-count">0 items</span>
+        </div>
+
+        <div class="history-list" id="history-list"></div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profile-modal">
+        <div class="modal-box">
+            <h3>My Profile</h3>
+            <div class="input-group">
+                <label>Name</label>
+                <input type="text" id="prof-name" placeholder="Your name">
+            </div>
+            <div class="input-group">
+                <label>Tag / Bio</label>
+                <input type="text" id="prof-bio" placeholder="e.g. Savings Goal • 2026">
+            </div>
+            <div class="input-group">
+                <label>Avatar Emoji / Letter</label>
+                <input type="text" maxlength="4" id="prof-avatar-text" placeholder="😎 or C">
+            </div>
+            <div class="input-group">
+                <label>Photo URL (Optional - overrides emoji)</label>
+                <input type="url" id="prof-avatar-url" placeholder="https://...">
+            </div>
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button class="btn-save" onclick="saveProfile()">Save Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div class="modal" id="tx-modal">
+        <div class="modal-box">
+            <h3 id="modal-title">Add Money</h3>
+            <div class="input-group">
+                <label>Amount (LKR)</label>
+                <input type="number" id="tx-amount" placeholder="e.g. 1000">
+            </div>
+            <div class="input-group">
+                <label>Date</label>
+                <input type="date" id="tx-date">
+            </div>
+            <div class="input-group">
+                <label>Note / Description</label>
+                <input type="text" id="tx-note" placeholder="e.g. Pocket money, Savings...">
+            </div>
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button class="btn-save" onclick="saveTransaction()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-box">
+            <h3>Settings</h3>
+            <div class="input-group">
+                <label>Target Savings Goal (LKR)</label>
+                <input type="number" id="set-goal" placeholder="50000">
+            </div>
+            <div class="input-group">
+                <label>Change 4-Digit PIN</label>
+                <input type="password" maxlength="4" id="set-pin" placeholder="New 4-digit PIN">
+            </div>
+            <div class="input-group">
+                <label>Select Theme</label>
+                <div class="theme-dots">
+                    <div class="t-dot" style="background:#00d2ff;" onclick="setTheme('default')"></div>
+                    <div class="t-dot" style="background:#10b981;" onclick="setTheme('emerald')"></div>
+                    <div class="t-dot" style="background:#a855f7;" onclick="setTheme('purple')"></div>
+                    <div class="t-dot" style="background:#f59e0b;" onclick="setTheme('gold')"></div>
+                </div>
+            </div>
+            <div class="input-group" style="margin-top:16px;">
+                <button class="btn-cancel" style="width:100%; padding:10px; border-radius:10px; border:none; color:var(--accent);" onclick="exportData()">📥 Download Backup (JSON)</button>
+            </div>
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeModals()">Close</button>
+                <button class="btn-save" onclick="saveSettings()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1000-by-1000 Surprise Modal -->
+    <div class="modal" id="surprise-modal" onclick="closeSurprise(event)">
+        <div class="surprise-card" onclick="event.stopPropagation()">
+            <div class="surprise-emoji" id="surprise-emoji">🎉</div>
+            <div class="surprise-tag" id="surprise-tag">LKR 1,000 MILESTONE</div>
+            <div class="surprise-title" id="surprise-title">LKR 1,000 Surprise!</div>
+            <div class="surprise-msg" id="surprise-msg">පොඩි 1,000 ගණන් එකතු වෙලා ලොකු ඉලක්කයක් හදනවා. සුපිරි වැඩක්!</div>
+            <button class="btn btn-add" style="width:100%;" onclick="closeSurprise()">Awesome! Continue 🚀</button>
+        </div>
+    </div>
+
+    <script>
+        const MONTH_NAMES = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        const SURPRISE_QUOTES = [
+            "පොඩි 1,000 ගණන් එකතු වෙලා ලොකු ඉලක්කයක් හදනවා. සුපිරි වැඩක්!",
+            "තවත් 1,000 block එකක් සම්පූර්ණයි! Discipline එක තමයි key එක.",
+            "හැම රුපියල් 1,000ක්ම ඔයාගේ goal එකට තවත් ලං වෙන පියවරක්.",
+            "නියමයි! අතේ තියෙන ටිකෙන් ඉතුරු කරන එක ලොකු ශක්තියක්.",
+            "තවත් 1,000 surprise එකක්! ඔහොමම දිගටම කරගෙන යමු!"
+        ];
+
+        let data = JSON.parse(localStorage.getItem('chamix_savings_v3')) || {
+            pin: '1234',
+            goal: 50000,
+            theme: 'default',
+            lastCelebratedK: 0,
+            profile: {
+                name: 'Chamindu',
+                bio: 'Personal Savings Vault • LKR',
+                avatarText: '😎',
+                avatarUrl: ''
+            },
+            transactions: []
+        };
+
+        let enteredPin = '';
+        let currentTxType = 'add';
+
+        document.body.setAttribute('data-theme', data.theme);
+
+        // PIN Logic
+        function pressKey(num) {
+            if (enteredPin.length < 4) {
+                enteredPin += num;
+                updateDots();
+                if (enteredPin.length === 4) setTimeout(checkPin, 150);
+            }
+        }
+
+        function delKey() {
+            enteredPin = enteredPin.slice(0, -1);
+            updateDots();
+        }
+
+        function clearPin() {
+            enteredPin = '';
+            updateDots();
+        }
+
+        function updateDots() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById('d' + i).classList.toggle('filled', i <= enteredPin.length);
+            }
+        }
+
+        function checkPin() {
+            if (enteredPin === data.pin) {
+                document.getElementById('lock-screen').style.display = 'none';
+                enteredPin = '';
+                updateDots();
+            } else {
+                const msg = document.getElementById('lock-msg');
+                msg.innerText = '❌ Wrong PIN! Try again';
+                msg.style.color = '#ef4444';
+                enteredPin = '';
+                updateDots();
+                setTimeout(() => {
+                    msg.innerText = 'Enter 4-Digit PIN';
+                    msg.style.color = 'var(--text-sub)';
+                }, 1500);
+            }
+        }
+
+        function lockApp() {
+            enteredPin = '';
+            updateDots();
+            document.getElementById('lock-screen').style.display = 'flex';
+        }
+
+        // Profile
+        function renderProfile() {
+            const prof = data.profile || {};
+            document.getElementById('profile-name').innerText = prof.name || 'My Profile';
+            document.getElementById('profile-bio').innerText = prof.bio || 'Personal Savings Vault';
+
+            const avatarEl = document.getElementById('profile-avatar');
+            if (prof.avatarUrl && prof.avatarUrl.trim()) {
+                avatarEl.innerHTML = `<img src="${prof.avatarUrl.trim()}" alt="Avatar" onerror="this.parentElement.textContent='${(prof.avatarText || '😎').replace(/'/g, '')}'">`;
+            } else {
+                avatarEl.textContent = prof.avatarText || '😎';
+            }
+        }
+
+        function openProfileModal() {
+            const prof = data.profile || {};
+            document.getElementById('prof-name').value = prof.name || '';
+            document.getElementById('prof-bio').value = prof.bio || '';
+            document.getElementById('prof-avatar-text').value = prof.avatarText || '';
+            document.getElementById('prof-avatar-url').value = prof.avatarUrl || '';
+            document.getElementById('profile-modal').classList.add('active');
+            document.getElementById('prof-name').focus();
+        }
+
+        function saveProfile() {
+            const nameVal = document.getElementById('prof-name').value.trim();
+            const bioVal = document.getElementById('prof-bio').value.trim();
+            const avatarTextVal = document.getElementById('prof-avatar-text').value.trim();
+            const avatarUrlVal = document.getElementById('prof-avatar-url').value.trim();
+
+            data.profile = {
+                name: nameVal || 'My Profile',
+                bio: bioVal || 'Personal Savings Vault',
+                avatarText: avatarTextVal || (nameVal ? nameVal.charAt(0).toUpperCase() : '😎'),
+                avatarUrl: avatarUrlVal
+            };
+
+            saveData(false);
+            closeModals();
+        }
+
+        // Date Helpers
+        function getTxYearMonth(tx) {
+            if (tx.isoDate) {
+                const parts = tx.isoDate.split('-');
+                return { year: parseInt(parts[0], 10), month: parseInt(parts[1], 10) - 1 };
+            }
+            const d = new Date(tx.timestamp || Date.now());
+            return { year: d.getFullYear(), month: d.getMonth() };
+        }
+
+        function populateYearFilter() {
+            const yearSelect = document.getElementById('filter-year');
+            const currentVal = yearSelect.value;
+            const nowYear = new Date().getFullYear();
+            const years = new Set([nowYear]);
+
+            data.transactions.forEach(tx => {
+                years.add(getTxYearMonth(tx).year);
+            });
+
+            const sortedYears = [...years].sort((a, b) => b - a);
+            yearSelect.innerHTML = `<option value="ALL">All Years</option>` +
+                sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
+
+            if (currentVal && [...yearSelect.options].some(o => o.value === currentVal)) {
+                yearSelect.value = currentVal;
+            } else {
+                yearSelect.value = String(nowYear);
+            }
+        }
+
+        function getOverallBalance() {
+            return data.transactions.reduce((sum, t) => sum + (t.type === 'add' ? t.amount : -t.amount), 0);
+        }
+
+        function saveData(checkSurprise = false) {
+            localStorage.setItem('chamix_savings_v3', JSON.stringify(data));
+            renderProfile();
+            populateYearFilter();
+            renderApp();
+
+            if (checkSurprise) {
+                const total = getOverallBalance();
+                const currentKBlock = Math.floor(total / 1000);
+                if (currentKBlock > (data.lastCelebratedK || 0) && total >= 1000) {
+                    data.lastCelebratedK = currentKBlock;
+                    localStorage.setItem('chamix_savings_v3', JSON.stringify(data));
+                    triggerSurprise(currentKBlock * 1000);
+                } else if (currentKBlock < (data.lastCelebratedK || 0)) {
+                    data.lastCelebratedK = Math.max(0, currentKBlock);
+                    localStorage.setItem('chamix_savings_v3', JSON.stringify(data));
+                }
+            }
+        }
+
+        function renderApp() {
+            const overallBalance = getOverallBalance();
+            document.getElementById('overall-balance').innerText = overallBalance.toLocaleString();
+
+            const selectedYear = document.getElementById('filter-year').value;
+            const selectedMonth = document.getElementById('filter-month').value;
+
+            const filtered = data.transactions.filter(tx => {
+                const ym = getTxYearMonth(tx);
+                const yearMatch = selectedYear === 'ALL' || ym.year === parseInt(selectedYear, 10);
+                const monthMatch = selectedMonth === 'ALL' || ym.month === parseInt(selectedMonth, 10);
+                return yearMatch && monthMatch;
+            });
+
+            const periodBalance = filtered.reduce((sum, t) => sum + (t.type === 'add' ? t.amount : -t.amount), 0);
+            document.getElementById('period-balance').innerText = 'LKR ' + periodBalance.toLocaleString();
+
+            const monthLabel = selectedMonth === 'ALL' ? 'All Months' : MONTH_NAMES[parseInt(selectedMonth, 10)];
+            const yearLabel = selectedYear === 'ALL' ? 'All Years' : selectedYear;
+            document.getElementById('period-label').innerText = `${monthLabel} ${yearLabel}`;
+            document.getElementById('list-title').innerText = `${monthLabel} (${yearLabel})`;
+
+            const nextK = (Math.floor(Math.max(0, overallBalance) / 1000) + 1) * 1000;
+            const currentK = Math.floor(Math.max(0, overallBalance) / 1000) * 1000;
+            document.getElementById('k-milestone-badge').innerText =
+                `🎁 LKR ${currentK.toLocaleString()} Unlocked • Next 1,000 Surprise: LKR ${nextK.toLocaleString()}`;
+
+            document.getElementById('goal-display').innerText = data.goal.toLocaleString();
+            const percent = data.goal > 0 ? Math.min(100, Math.max(0, (overallBalance / data.goal) * 100)) : 0;
+            document.getElementById('percent-display').innerText = percent.toFixed(1) + '%';
+            document.getElementById('progress-fill').style.width = percent + '%';
+
+            const rem = data.goal - overallBalance;
+            document.getElementById('remaining-text').innerText = rem > 0
+                ? `LKR ${rem.toLocaleString()} more to reach goal`
+                : `🎉 Goal Reached! (+LKR ${Math.abs(rem).toLocaleString()})`;
+
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+            document.getElementById('tx-count').innerText = `${filtered.length} items`;
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:var(--text-sub); font-size:13px; margin-top:20px;">මේ Year/Month එකට තාම සටහන් නෑ. "+ Add Money" ඔබලා එකතු කරන්න!</p>`;
+                return;
+            }
+
+            [...filtered].reverse().forEach(tx => {
+                const isAdd = tx.type === 'add';
+                const ym = getTxYearMonth(tx);
+                const niceDate = tx.isoDate
+                    ? `${new Date(tx.isoDate + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`
+                    : (tx.date || `${MONTH_NAMES[ym.month]} ${ym.year}`);
+
+                list.innerHTML += `
+                    <div class="history-item">
+                        <div class="item-left">
+                            <h4>${tx.note || (isAdd ? 'Saved Money' : 'Withdrawal')}</h4>
+                            <p>${niceDate}</p>
+                        </div>
+                        <div class="item-right">
+                            <span class="${isAdd ? 'amount-plus' : 'amount-minus'}">
+                                ${isAdd ? '+' : '-'} LKR ${tx.amount.toLocaleString()}
+                            </span>
+                            <button class="del-btn" onclick="deleteTx('${tx.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Modals & Transactions
+        function openTxModal(type) {
+            currentTxType = type;
+            document.getElementById('modal-title').innerText = type === 'add' ? '+ Add Savings' : '- Withdraw Money';
+            document.getElementById('tx-amount').value = '';
+            document.getElementById('tx-note').value = '';
+
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            document.getElementById('tx-date').value = `${yyyy}-${mm}-${dd}`;
+
+            document.getElementById('tx-modal').classList.add('active');
+            document.getElementById('tx-amount').focus();
+        }
+
+        function saveTransaction() {
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const note = document.getElementById('tx-note').value.trim();
+            const isoDate = document.getElementById('tx-date').value;
+
+            if (!amount || amount <= 0) {
+                alert('කරුණාකර නිවැරදි මුදලක් ඇතුළත් කරන්න!');
+                return;
+            }
+
+            data.transactions.push({
+                id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+                type: currentTxType,
+                amount: amount,
+                note: note,
+                isoDate: isoDate || new Date().toISOString().slice(0, 10),
+                timestamp: Date.now()
+            });
+
+            closeModals();
+            saveData(currentTxType === 'add');
+        }
+
+        function deleteTx(id) {
+            if (confirm('මේ සටහන මකන්නද?')) {
+                data.transactions = data.transactions.filter(t => t.id !== id);
+                saveData(false);
+            }
+        }
+
+        // 1000-by-1000 Surprise
+        function triggerSurprise(milestoneAmount) {
+            const kIndex = Math.max(0, Math.floor(milestoneAmount / 1000) - 1);
+            const emojis = ['🎉', '🥳', '💎', '🔥', '🏆', '⚡'];
+            document.getElementById('surprise-emoji').innerText = emojis[kIndex % emojis.length];
+            document.getElementById('surprise-tag').innerText = `LKR ${milestoneAmount.toLocaleString()} MILESTONE`;
+            document.getElementById('surprise-title').innerText = `LKR ${milestoneAmount.toLocaleString()} Surprise!`;
+            document.getElementById('surprise-msg').innerText = SURPRISE_QUOTES[kIndex % SURPRISE_QUOTES.length];
+
+            document.getElementById('surprise-modal').classList.add('active');
+            playSurpriseChime();
+            launchConfetti();
+        }
+
+        function closeSurprise(e) {
+            if (!e || e.target.id === 'surprise-modal' || e.target.tagName === 'BUTTON') {
+                document.getElementById('surprise-modal').classList.remove('active');
+            }
+        }
+
+        function playSurpriseChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.09);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.09);
+                    osc.stop(ctx.currentTime + i * 0.09 + 0.26);
+                });
+            } catch (_) {}
+        }
+
+        function launchConfetti() {
+            const colors = ['#00d2ff', '#10b981', '#fde047', '#a855f7', '#f97316'];
+            for (let i = 0; i < 28; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.background = colors[i % colors.length];
+                piece.style.animationDuration = (1.4 + Math.random() * 1.2) + 's';
+                piece.style.animationDelay = (Math.random() * 0.25) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3000);
+            }
+        }
+
+        // Settings
+        function openSettings() {
+            document.getElementById('set-goal').value = data.goal;
+            document.getElementById('set-pin').value = '';
+            document.getElementById('settings-modal').classList.add('active');
+        }
+
+        function setTheme(theme) {
+            data.theme = theme;
+            document.body.setAttribute('data-theme', theme);
+            saveData(false);
+        }
+
+        function saveSettings() {
+            const newGoal = parseFloat(document.getElementById('set-goal').value);
+            const newPin = document.getElementById('set-pin').value.trim();
+
+            if (newGoal && newGoal > 0) data.goal = newGoal;
+
+            if (newPin) {
+                if (/^\d{4}$/.test(newPin)) {
+                    data.pin = newPin;
+                    alert('PIN අංකය සාර්ථකව වෙනස් වුණා!');
+                } else {
+                    alert('PIN එකට ඉලක්කම් 4ක් (Numbers) පමණක් දාන්න!');
+                    return;
+                }
+            }
+
+            saveData(false);
+            closeModals();
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'my-savings-backup.json';
+            a.click();
+        }
+
+        // Init
+        renderProfile();
+        populateYearFilter();
+        renderApp();
+    </script>
+</body>
+</html>
